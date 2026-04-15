@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt 优化器 - 免费工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .output {
+            margin-top: 30px;
+            display: none;
+        }
+        .output.show {
+            display: block;
+        }
+        .output-box {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 150px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .copy-btn {
+            margin-top: 10px;
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            background: #218838;
+        }
+        .tip {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+        .tip-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+        .tip-content {
+            color: #856404;
+            font-size: 14px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Prompt 优化器</h1>
+            <p>输入你的烂 Prompt，AI 帮你变成高质量 Prompt</p>
+        </div>
+        
+        <div class="card">
+            <div class="input-group">
+                <label>🎯 选择 AI 模型</label>
+                <select id="model">
+                    <option value="gpt">GPT (ChatGPT)</option>
+                    <option value="claude">Claude</option>
+                    <option value="midjourney">Midjourney</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label>📝 输入你的 Prompt（越详细越好）</label>
+                <textarea id="inputPrompt" placeholder="例如：帮我写一篇关于AI的文章"></textarea>
+            </div>
+            
+            <button class="btn" onclick="optimizePrompt()">🚀 一键优化</button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px; color: #666;">AI 正在优化中...</p>
+            </div>
+            
+            <div class="output" id="output">
+                <label>✨ 优化后的 Prompt</label>
+                <div class="output-box" id="outputContent"></div>
+                <button class="copy-btn" onclick="copyOutput()">📋 复制结果</button>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-title">💡 优化小技巧</div>
+                <div class="tip-content">
+                    • 说明你的身份：如"你是一个资深产品经理"<br>
+                    • 明确输出格式：如"用 Markdown 格式输出"<br>
+                    • 给出例子：如"参考以下例子：..."<br>
+                    • 限制条件：如"控制在 500 字以内"
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>用 AI 的力量提升效率 🚀</p>
+        </div>
+    </div>
+    
+    <script>
+        async function optimizePrompt() {
+            const input = document.getElementById('inputPrompt').value.trim();
+            const model = document.getElementById('model').value;
+            const loading = document.getElementById('loading');
+            const output = document.getElementById('output');
+            const outputContent = document.getElementById('outputContent');
+            
+            if (!input) {
+                alert('请输入你的 Prompt');
+                return;
+            }
+            
+            loading.classList.add('show');
+            output.classList.remove('show');
+            
+            // 模拟 AI 优化（实际可以接 API）
+            const prompts = {
+                gpt: `你是一个专业的提示词工程师。请优化以下 Prompt，使其更加清晰、具体、高效。
+
+原始 Prompt: ${input}
+
+请按照以下格式输出优化后的 Prompt：
+1. 角色定义：说明 AI 应该扮演什么角色
+2. 任务描述：清晰说明要完成什么
+3. 输出要求：指定输出格式、风格、长度等
+4. 约束条件：任何限制或特殊要求
+
+优化后的 Prompt：`,
+
+                claude: `作为 Claude，请用更清晰的结构优化以下提示词，加入思维链推理、角色设定、输出格式要求等。
+
+原始：${input}
+
+请输出优化后的版本：`,
+
+                midjourney: `请将以下描述优化为更适合 Midjourney 的 prompt，包含：
+- 主体描述
+- 风格/艺术家
+- 灯光/色调
+- 细节参数
+
+原始描述: ${input}
+
+优化后的 Midjourney Prompt（英文）：`
+            };
+            
+            // 这里可以用 OpenRouter API
+            try {
+                const response = await fetch('/api/optimize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: prompts[model], model: model })
+                });
+                
+                const data = await response.json();
+                outputContent.textContent = data.result || getDemoResult(model, input);
+            } catch (e) {
+                // 如果 API 不可用，使用本地模拟
+                outputContent.textContent = getDemoResult(model, input);
+            }
+            
+            loading.classList.remove('show');
+            output.classList.add('show');
+        }
+        
+        function getDemoResult(model, input) {
+            const results = {
+                gpt: `【优化后的 Prompt】
+
+你是一位资深营销专家，擅长撰写吸引人的广告文案。
+
+请帮我写一篇关于"${input}"的文章，要求：
+1. 文章长度控制在 800-1000 字
+2. 使用 AIDA 模型（注意-兴趣-欲望-行动）
+3. 包含至少 3 个具体案例或数据
+4. 结尾要有明确的行动号召
+
+请用 Markdown 格式输出，标题加粗，关键句用斜体。`,
+                
+                claude: `【优化后的 Prompt - Claude 专用】
+
+Role: 你是一位专业的 AI 提示词教练，擅长将模糊的需求转化为结构化的指令。
+
+Task: 优化以下需求："${input}"
+
+Requirements:
+- 分步骤思考，先理解需求本质
+- 提供至少 3 个可选方案
+- 用清晰的编号和标题组织输出
+- 每个方案附加简短说明
+
+Output Format: 
+## 方案一
+### 说明
+[内容]
+
+请开始分析。`,
+                
+                midjourney: `【优化后的 Midjourney Prompt】
+
+Ultra realistic photography of ${input}, professional studio lighting, canon 85mm f/1.4, shallow depth of field, sharp focus, 8k resolution, cinematic color grading --ar 3:4 --v 6 --style raw`
+            };
+            
+            return results[model] || results.gpt;
+        }
+        
+        function copyOutput() {
+            const content = document.getElementById('outputContent').textContent;
+            navigator.clipboard.writeText(content).then(() => {
+                alert('复制成功！');
+            });
+        }
+    </script>
+</body>
+</html>
